@@ -1,4 +1,6 @@
 import { h, T, onLang, labData, maskSVG, seg, slider, num, $, $$ } from './ui.js';
+import { WHO, loadWho } from './chip.js';
+import { showWho } from './explorer.js';
 const PH = [['t34', 'U880/5'], ['kr', 'KR1858'], ['z80a', 'Z80A']], NL = ['metal', 'contact', 'poly', 'buried', 'diff'], NC = { metal: [90, 155, 255], contact: [255, 255, 255], poly: [239, 70, 70], buried: [242, 171, 31], diff: [35, 178, 109] };
 const see = (x, y, w) => h('button', { class: 'btn small ghost', type: 'button', 'data-goto': `${x},${y},${w}` }, T('see'));
 const image = src => new Promise((ok, no) => { const i = new Image; i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -24,9 +26,9 @@ export function unet(m) {
 export function acc(m) {
   const D = [['v1', 82.5], ['v7', 93.4], ['v8', 93.4], ['v9', 94.4], ['v13', 94.8]]; onLang(() => { const X = i => 66 + i * 114, Y = v => 180 - (v - 80) * 8; m.replaceChildren(h('div', { class: 'svgbox chart', html: `<svg viewBox="0 0 560 220" role="img" aria-label="${T('ac.h')}">${[80, 85, 90, 95, 100].map(v => `<path class="grid" d="M36 ${Y(v)}H548"/><text class="ax" x="30" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<path class="ln" d="M${D.map(([, v], i) => X(i) + ' ' + Y(v)).join('L')}"/>${D.map(([n, v], i) => `<circle class="pt" cx="${X(i)}" cy="${Y(v)}" r="6"/><text x="${X(i)}" y="${Y(v) - 13}" text-anchor="middle" class="val">${num(v, 1)}%</text><text class="ax" x="${X(i)}" y="206" text-anchor="middle">${n}</text>`).join('')}</svg>` })); });
 }
-export function prov(m) {
-  const D = [['nn9', 8152, '#7f93b8'], ['nn13', 458, '#3d7bff'], ['twin', 330, '#a56bf0'], ['metal', 217, '#f59a2e'], ['wide', 25, '#25c2bd'], ['eye', 12, '#e6cf2e'], ['dust', 11, '#f08cc0'], ['elec', 5, '#ef4646']];
-  onLang(() => { const bar = (L, tot) => h('div', { class: 'stack' }, ...L.map(([k, n, c]) => h('i', { style: { '--c': c, flexGrow: n / tot }, title: `${T('pv.' + k)}: ${n}` }))), li = L => h('ul', { class: 'legend' }, ...L.map(([k, n, c]) => h('li', { style: { '--c': c } }, h('span', {}, T('pv.' + k)), h('b', {}, num(n))))); m.replaceChildren(bar(D, 9210), li(D.slice(0, 2)), h('h4', {}, T('pv.rest')), bar(D.slice(2), 600), li(D.slice(2)), h('button', { class: 'btn small ghost', type: 'button', onclick: async () => { document.querySelector('#die').scrollIntoView({ behavior: 'smooth' }); const go = () => { const v = window.__v; if (!v) return setTimeout(go, 200); v.base = 'prov'; v.baseOp = 1; v.fit(); }; go(); } }, T('pv.map'))); });
+export async function prov(m) {
+const w = await loadWho(), D = WHO.slice(0, 9).map(([k, c], i) => [k, w.n[i], c]), all = w.t.length, rest = D.slice(2).sort((a, b) => b[1] - a[1]);
+  onLang(() => { const bar = (L, tot) => h('div', { class: 'stack' }, ...L.map(([k, n, c]) => h('i', { style: { '--c': c, flexGrow: n / tot }, title: `${T('pv.' + k)}: ${n}` }))), li = L => h('ul', { class: 'legend' }, ...L.map(([k, n, c]) => h('li', { style: { '--c': c } }, h('span', {}, T('pv.' + k)), h('b', {}, num(n))))); m.replaceChildren(bar(D, all), li(D.slice(0, 2)), h('h4', {}, T('pv.rest')), bar(rest, rest.reduce((a, d) => a + d[1], 0)), li(rest), h('button', { class: 'btn small ghost', type: 'button', onclick: showWho }, T('pv.map'))); });
 }
 export async function hidden(m) {
   const L = await labData(), C = [['rep', 'shift', 9549, 1496, 700], ['both', 'hiddengate', 7878, 2100, 260], ['other', 'halt', 1852, 3420, 260], ['tint', 'm4load', 2285, 7507, 320], ['elec', 'a1gate', 6828, 8735, 240], ['beh', null, 6556, 8097, 300]];

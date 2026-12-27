@@ -2,11 +2,11 @@
 let pending;
 export const PX = 0.43, OX = 100, OY = 10006, DIE = { w: 4513, h: 4251 }, IMG = { w: 10688, h: 10128 };
 export const um2px = (x, y) => [x / PX + OX, OY - y / PX], px2um = (x, y) => [(x - OX) * PX, (OY - y) * PX];
-export const loadChip = () => pending ??= (async () => {
+async function read(name) {
   const [meta, bin] = await Promise.all([
-    fetch('data/chip.json').then(r => r.json()),
-    fetch('data/chip.bin.gz').then(async r => {
-      const b = new Uint8Array(await r.arrayBuffer()); if (b[0] !== 0x1f || b[1] !== 0x8b) return b.buffer; // already unpacked on the way
+    fetch(`data/${name}.json`).then(r => { if (!r.ok) throw Error(name); return r.json(); }),
+    fetch(`data/${name}.bin.gz`).then(async r => {
+      if (!r.ok) throw Error(name); const b = new Uint8Array(await r.arrayBuffer()); if (b[0] !== 0x1f || b[1] !== 0x8b) return b.buffer; // already unpacked on the way
       return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     })]);
   let o = 0; const geo = {};
@@ -14,6 +14,13 @@ export const loadChip = () => pending ??= (async () => {
     const n = l.verts, x = new Uint16Array(bin, o, n), y = new Uint16Array(bin, o + 2 * n, n), id = new Uint16Array(bin, o + 4 * n, n); o += 6 * n + (n % 2 ? 2 : 0);
     const index = new Uint32Array(bin, o, l.index); o += 4 * l.index; geo[l.name] = { x, y, id, index };
   }
+  return { meta, geo };
+}
+// Who decided what: added and removed shapes (vertex id = category + 16 * kind) and the category of every transistor.
+export const WHO = [['nn9', '#8fa6cf'], ['nn13', '#3d7bff'], ['twin', '#b07cff'], ['metal', '#ff9a2e'], ['wide', '#1fd0c4'], ['eye', '#f2dc3a'], ['dust', '#ff7ac2'], ['elec', '#ff4040'], ['late', '#8be04e'], ['out', '#ffffff']];
+let whoP; export const loadWho = () => whoP ??= read('who').then(({ meta, geo }) => ({ ...meta, geo: geo.who, t: Uint8Array.from(meta.t, Number) })).catch(e => { whoP = null; throw e; });
+export const loadChip = () => pending ??= (async () => {
+  const { meta, geo } = await read('chip');
   const T = meta.t, name = new Map(meta.nodes.map((s, i) => [s, i]));
   // friendly names: node -> signal, with '~' for the inverted sense
   const sig = new Map(); for (const [k, v] of Object.entries(meta.sig)) { const inv = v[0] === '~', i = name.get(inv ? v.slice(1) : v); if (i && !sig.has(i)) sig.set(i, (inv ? '~' : '') + k); }
