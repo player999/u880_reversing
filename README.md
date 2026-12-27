@@ -1,10 +1,10 @@
 # U880: from a die photo to Verilog
 
-Claude Opus 5.6 was given microscope photographs of a U880, a Z80-compatible processor made in Erfurt in 1984, and asked to reverse-engineer it. This repository holds the result and an interactive report about how it was done.
+Claude Opus 5.6 was given microscope photographs of a U880, a Z80-compatible processor made in Erfurt in 1984, and asked to reverse-engineer it. A project by Taras Zakharchenko, made with Claude Opus 5.6. This repository holds the result and an interactive report about how it was done.
 
 **Report: https://player999.github.io/u880_reversing/** (English, German, Polish, Ukrainian)
 
-No existing Z80 design was used: no published schematics, netlists, layer maps or cores. Third-party test programs were used only for checking.
+No existing Z80 design was used: no published schematics, netlists, layer maps or cores. Third-party test programs were used only for checking. One web search made before this rule was set had shown rough locations of a few suspected trap transistors and four of their numbers from someone else's netlist; they were not used.
 
 ## Design files
 

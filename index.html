@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>From a die photo to Verilog: the U880 reverse-engineered by Claude Opus 5.6</title>
-<meta name="description" content="An AI model read microscope photographs of a 1984 processor and returned photomasks, a transistor netlist, RTL and readable Verilog. Explore the die, run it transistor by transistor, and see where the method fails.">
+<meta name="author" content="Taras Zakharchenko"><meta name="description" content="An AI model read microscope photographs of a 1984 processor and returned photomasks, a transistor netlist, RTL and readable Verilog. Explore the die, run it transistor by transistor, and see where the method fails.">
 <meta property="og:type" content="article"><meta property="og:title" content="From a die photo to Verilog"><meta property="og:description" content="Claude Opus 5.6 reverse-engineered a 1984 processor from photographs: photomasks, netlist, RTL, Verilog.">
 <meta property="og:image" content="https://player999.github.io/u880_reversing/img/share.jpg"><meta property="og:url" content="https://player999.github.io/u880_reversing/"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://player999.github.io/u880_reversing/">
@@ -34,7 +34,7 @@
     <div class="hero-shade"></div>
     <div class="hero-text"><h1 data-t="hero.h">From a die photo<br>to Verilog</h1>
       <p data-t="hero.p">Claude Opus 5.6 was given microscope photographs of a 1984 processor and asked to reverse-engineer it. It returned the photomasks, the transistor netlist, the RTL and a Verilog core that people can read.</p>
-      <p class="cta"><a class="btn" href="#die" data-t="hero.b1">Open the die</a><a class="btn ghost" href="#intro" data-t="hero.b2">Read the story</a></p></div>
+      <p class="by" data-t="hero.by">A project by Taras Zakharchenko, made with Claude Opus 5.6</p><p class="cta"><a class="btn" href="#die" data-t="hero.b1">Open the die</a><a class="btn ghost" href="#intro" data-t="hero.b2">Read the story</a></p></div>
     <ol class="hero-steps" aria-hidden="true"><li data-t="hero.s1">Photograph</li><li data-t="hero.s2">Photomasks</li><li data-t="hero.s3">Running netlist</li></ol>
   </div>
 </section>
@@ -44,7 +44,7 @@
     <h2 data-t="in.h">The chip and the question</h2>
     <p class="lead" data-t="in.p1">The U880 is an East German processor compatible with the Zilog Z80, made in Erfurt by MME. The die in the main photograph is marked U880/5, 1984. It is an nMOS chip with a single layer of metal, so nearly the whole circuit can be seen from above.</p>
     <p data-t="in.p2">The question was simple: can an AI model do the reverse engineering itself? Look at the photographs, decide what every spot is, and end with a circuit that runs programs. Claude Opus 5.6 did the work on an ordinary desktop computer, writing its own tools on the way. From the first message to the finished Verilog it took about two days, 25 to 27 December 2026.</p>
-    <aside class="rule"><b data-t="in.r1">The rule of the experiment</b><p data-t="in.r2">No existing Z80 design was consulted: no published schematics, netlists, layer maps or cores. Allowed were the photographs, the public description of the instruction set, the package pinout and, for checking only, third-party test programs.</p></aside>
+    <aside class="rule"><b data-t="in.r1">The rule of the experiment</b><p data-t="in.r2">No existing Z80 design was used: no published schematics, netlists, layer maps or cores. Allowed were the photographs, the public description of the instruction set, the package pinout and, for checking only, third-party test programs.</p></aside>
   </div>
   <dl class="facts wide">
     <div><dd data-n="8861">8861</dd><dt data-t="fa.1">transistors in the netlist</dt></div>
@@ -174,11 +174,11 @@
     <li><b data-t="li.3h">One mask was never seen</b><p data-t="li.3">The depletion implant leaves no trace in the pictures. That layer was drawn from the circuit: a transistor wired as a load must be one.</p></li>
     <li><b data-t="li.4h">Not ready for a factory</b><p data-t="li.4">3247 places in v5 still fall outside the limits measured on the die. Some are real features, others cannot be decided at 0.43 µm per pixel.</p></li>
     <li><b data-t="li.5h">Three open questions</b><p data-t="li.5">What happens to IFF2 when an NMI follows EI at once, a possible short MREQ pulse when reset begins, and HALT with an index prefix after a special reset. All three depend on strengths the photograph does not show.</p></li>
-    <li><b data-t="li.6h">The model knows what a Z80 is</b><p data-t="li.6">No design was looked up, but a language model has read about the Z80 in training. The two quirks above suggest that it read the die, not its memory. They do not rule out help from general knowledge.</p></li>
+    <li><b data-t="li.6h">The model knows what a Z80 is</b><p data-t="li.6">A language model has read about the Z80 in training. And before the rule was set, one early web search had shown rough locations of a few suspected trap transistors and four of their numbers from someone else’s netlist. They were not used in the reconstruction. The two quirks above suggest that it read the die, not its memory. They do not rule out help from general knowledge.</p></li>
     <li><b data-t="li.7h">The network is a one-off</b><p data-t="li.7">It learned these three photographs. A different chip or magnification needs new labels and new training.</p></li>
     <li><b data-t="li.8h">A small circuit read by eye</b><p data-t="li.8">Ten transistors near the right edge look like a substrate bias generator. They are recorded separately, and their purpose is an assumption.</p></li>
   </ul></div>
-  <div class="col"><h3 data-t="hu.h">What the human did</h3><p data-t="hu.p">The person behind the project chose the chip, supplied the photographs and set the rules. Looking at the masks, they pointed at things the model had accepted too easily: a line that was simply etched away, chamfers that were only rounding, and they suggested measuring the process first and running a DRC. Several of the best corrections started with such a remark.</p></div>
+  <div class="col"><h3 data-t="hu.h">What the human did</h3><p data-t="hu.p">Taras Zakharchenko chose the chip, supplied the photographs and set the rules. Reviews of the masks pointed at things the model had accepted too easily: a line that was simply etched away and chamfers that were only rounding. The same reviews suggested measuring the process first and running a DRC. Several of the best corrections started with such a remark.</p></div>
 </section>
 
 <section class="sec" id="files">
@@ -189,6 +189,6 @@
 </main>
 <footer class="foot"><div class="wide">
   <p data-t="ft.1">Die photographs: <a href="https://zeptobars.com/en/read/t34vm1-z80-angstrem-mme">T34VM1</a>, <a href="https://zeptobars.com/en/read/KR1858VM1-Z80-MME-Angstrem">KR1858VM1</a> and <a href="https://zeptobars.com/en/read/Zilog-Z80-Z80A">Z80A</a> by <a href="https://zeptobars.com/en/">ZeptoBars</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The pictures were cropped, aligned, recoloured and annotated here.</p>
-  <p data-t="ft.2">Reverse engineering and this report: Claude Opus 5.6, for <a href="https://github.com/player999">player999</a>. Z80 and Zilog are names of their owners; this project is not affiliated with them.</p>
+  <p data-t="ft.2">Author: <a href="https://github.com/player999">Taras Zakharchenko</a>. The reverse engineering and this report were made with Claude Opus 5.6. Z80 and Zilog are names of their owners; this project is not affiliated with them.</p>
   <p><a href="https://github.com/player999/u880_reversing" data-t="ft.3">Repository on GitHub</a></p></div></footer>
 </body></html>
