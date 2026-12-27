@@ -7,12 +7,12 @@ const css = c => `rgb(${c.map(x => Math.round(x * 255)).join(' ')})`;
 
 export function hero(host) {
   const v = new DieViewer(host, { interactive: false, rulers: false }); if (v.dead) { host.style.background = 'center/cover url(img/die.webp)'; return; }
-  const sec = $('#top'), steps = $$('.hero-steps li'); for (const k of ['diff', 'buried', 'poly', 'contact', 'metal']) v.layers[k].on = true; const cl = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))), ez = x => x * x * (3 - 2 * x); let started = false, stage = -1;
-  const f = () => {
-    const r = sec.getBoundingClientRect(), p = cl(-r.top, 0, r.height - innerHeight), W = v.W || 1, H = v.H || 1, wide = W > H * 1.1;
-    const z = ez(cl(p, .05, .62)), s0 = wide ? (H - 80) / 11200 : Math.max(W / 10500, H * .62 / 9900), s1 = Math.max(W, H) / 2300, x0 = 5344, y0 = 5064, x1 = 8150, y1 = 5650; // register file and address latch
+  const sec = $('#top'), steps = $$('.hero-steps li'); for (const k of ['diff', 'buried', 'poly', 'contact', 'metal']) v.layers[k].on = true; const cl = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))), ez = x => x * x * (3 - 2 * x); let started = false, stage = -1, at = -1, raf = 0;
+  const f = () => { // the picture glides after the scroll position, so one turn of the wheel does not make it jump
+    cancelAnimationFrame(raf); const r = sec.getBoundingClientRect(), to = cl(-r.top, 0, r.height - innerHeight); at = at < 0 || reduce || r.bottom < 0 || Math.abs(to - at) < .002 ? to : at + (to - at) * .16; if (at !== to) raf = requestAnimationFrame(f); const p = at, W = v.W || 1, H = v.H || 1, wide = W > H * 1.1;
+    const z = ez(cl(p, .02, .62)), s0 = wide ? (H - 80) / 11200 : Math.max(W / 10500, H * .62 / 9900), s1 = Math.max(W, H) / 2300, x0 = 5344, y0 = 5064, x1 = 8150, y1 = 5650; // register file and address latch
     const s = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * z), o = wide ? W * (.21 - .05 * z) / s : 0, up = wide ? -28 / s * (1 - z) : H * .17 / s * (1 - z); v.view = { x: x0 + (x1 - x0) * z - o, y: y0 + (y1 - y0) * z + up, s }; v.fitted = false;
-    const m = cl(p, .22, .5), l = cl(p, .62, .78); v.baseOp = 1 - .93 * ez(m); v.sat = 1; ['diff', 'buried', 'poly', 'contact', 'metal'].forEach((k, i) => v.layers[k].op = ez(cl(m, i * .13, i * .13 + .48)) * { diff: .62, buried: .7, poly: .72, contact: .95, metal: .42 }[k]);
+    const m = cl(p, .1, .46), l = cl(p, .54, .68); v.baseOp = 1 - .93 * ez(m); v.sat = 1; ['diff', 'buried', 'poly', 'contact', 'metal'].forEach((k, i) => v.layers[k].op = ez(cl(m, i * .13, i * .13 + .48)) * { diff: .62, buried: .7, poly: .72, contact: .95, metal: .42 }[k]);
     v.live = l > .3; if (v.live && !started && !reduce && r.bottom > 80 && !UI?.ran) { started = true; sim.run(true, 14); } const st = l > .3 ? 2 : m > .3 ? 1 : 0; if (st !== stage) { stage = st; steps.forEach((e, i) => e.classList.toggle('on', i === st)); }
     host.parentElement.style.setProperty('--p', p); v.dirty();
   };
