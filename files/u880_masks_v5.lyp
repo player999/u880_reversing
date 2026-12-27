@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-properties>
+ <properties>
+  <frame-color>#00a040</frame-color>
+  <fill-color>#00a040</fill-color>
+  <dither-pattern>I9</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>DIFF diffusion</name>
+  <source>1/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#a0a000</frame-color>
+  <fill-color>#a0a000</fill-color>
+  <dither-pattern>I5</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>DEPL depletion channels (derived from logic)</name>
+  <source>2/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#804000</frame-color>
+  <fill-color>#804000</fill-color>
+  <dither-pattern>I6</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>BURIED buried contacts</name>
+  <source>3/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#d02020</frame-color>
+  <fill-color>#d02020</fill-color>
+  <dither-pattern>I9</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>POLY polysilicon</name>
+  <source>4/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#000000</frame-color>
+  <fill-color>#000000</fill-color>
+  <dither-pattern>I0</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>CONTACT contacts</name>
+  <source>5/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#2060e0</frame-color>
+  <fill-color>#2060e0</fill-color>
+  <dither-pattern>I5</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>METAL metal</name>
+  <source>6/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#000000</frame-color>
+  <fill-color>#000000</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>PIN pin names</name>
+  <source>6/1@1</source>
+ </properties>
+ <properties>
+  <frame-color>#707070</frame-color>
+  <fill-color>#707070</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>PAD pad openings</name>
+  <source>7/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#000000</frame-color>
+  <fill-color>#000000</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>DIE die edge</name>
+  <source>10/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#707070</frame-color>
+  <fill-color>#707070</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>1</width>
+  <name>MARK marks</name>
+  <source>11/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#00b894</frame-color>
+  <fill-color>#00b894</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_CONTROL floorplan: control</name>
+  <source>20/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#00765f</frame-color>
+  <fill-color>#00765f</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_CONTROL labels</name>
+  <source>20/1@1</source>
+ </properties>
+ <properties>
+  <frame-color>#257de0</frame-color>
+  <fill-color>#257de0</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_DATAPATH floorplan: data</name>
+  <source>21/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#17508f</frame-color>
+  <fill-color>#17508f</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_DATAPATH labels</name>
+  <source>21/1@1</source>
+ </properties>
+ <properties>
+  <frame-color>#f47230</frame-color>
+  <fill-color>#f47230</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_IO floorplan: external signals</name>
+  <source>22/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#a34718</frame-color>
+  <fill-color>#a34718</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_IO labels</name>
+  <source>22/1@1</source>
+ </properties>
+ <properties>
+  <frame-color>#808080</frame-color>
+  <fill-color>#808080</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_SERVICE floorplan: service</name>
+  <source>23/0@1</source>
+ </properties>
+ <properties>
+  <frame-color>#505050</frame-color>
+  <fill-color>#505050</fill-color>
+  <dither-pattern>I1</dither-pattern>
+  <visible>true</visible>
+  <transparent>true</transparent>
+  <width>2</width>
+  <name>FP_SERVICE labels</name>
+  <source>23/1@1</source>
+ </properties>
+</layer-properties>

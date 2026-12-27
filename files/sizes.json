@@ -1,0 +1,13 @@
+{
+"files/nmos_rules.drc": "4 KB",
+"files/u880.cdl": "0.7 MB",
+"files/u880_floorplan.pdf": "54 KB",
+"files/u880_gates.v": "0.9 MB",
+"files/u880_layer_network.zip": "15.6 MB",
+"files/u880_masks_v5.gds": "2.6 MB",
+"files/u880_masks_v5.lyp": "5 KB",
+"files/u880_rtl_die_layout.zip": "19 KB",
+"files/u880_transistors.csv": "0.5 MB",
+"files/u880_verilog_modules.zip": "34 KB",
+"files/u880_with_capacitances.sp": "0.6 MB"
+}

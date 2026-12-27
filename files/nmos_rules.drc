@@ -1,0 +1,37 @@
+# nmos_rules.drc: design rule check for silicon-gate nMOS with depletion loads and one metal layer.
+# Rules: R. F. Lyon, "Simplified Design Rules for VLSI Layouts", LAMBDA 1981 (simplified Mead and Conway rules);
+#          BUR.* rows: D. Sankhe, "Design Rules for NMOS" (lecture).
+# klayout -b -r nmos_rules.drc -rd input=X.gds -rd report=X.lyrdb [-rd lam=2.5] [-rd die=1]   (die=1: limits measured on the die itself)
+source($input); report("nMOS DRC", $report); deep if $deep
+L=($lam||2.5).to_f; DIE=$die.to_s=="1"
+#            λ      limit of the die itself, µm: the smallest value that occurs at least one tenth as often as the most frequent one
+LIM={"DIFF.W"=>[2,3.5],"DIFF.S"=>[3,3.0],"POLY.W"=>[2,4.0],"POLY.S"=>[2,3.0],"MET.W"=>[3,5.0],"MET.S"=>[3,6.0],"POLY.DIFF.S"=>[1,0.01],
+     "GATE.END"=>[2,1.5],"GATE.SD"=>[2,3.0],"GATE.L"=>[2,4.0],"CUT.W"=>[2,4.5],"CUT.S"=>[2,3.5],"CUT.DIFF"=>[1,1.0],"CUT.POLY"=>[1,1.5],"CUT.MET"=>[1,0.5],"CUT.GATE"=>[2,3.0],"BUR.GATE"=>[2,2.5]}
+v=lambda{|n| x=DIE ? LIM[n][1] : LIM[n][0]*L; (x-0.002).um}
+t=lambda{|n,s| "#{s} (#{DIE ? LIM[n][1].to_s+' µm' : LIM[n][0].to_s+'λ = '+(LIM[n][0]*L).round(2).to_s+' µm'})"}
+diff=input(1,0).merged; bur=input(3,0).merged; poly=input(4,0).merged; cut=input(5,0).merged; met=input(6,0).merged
+gate=((poly&diff)-bur).merged
+ge=gate.edges; sd=ge&poly.edges; fe=ge&diff.edges            # channel edge along polysilicon (source and drain) and the edge at the diffusion boundary
+cd=cut.outside(poly); cp=cut-cd
+diff.width(v["DIFF.W"],projection).output("DIFF.W",t["DIFF.W","diffusion width"])
+diff.space(v["DIFF.S"],projection).output("DIFF.S",t["DIFF.S","diffusion space"])
+poly.width(v["POLY.W"],projection).output("POLY.W",t["POLY.W","polysilicon width"])
+poly.space(v["POLY.S"],projection).output("POLY.S",t["POLY.S","polysilicon space"])
+met.width(v["MET.W"],projection).output("MET.W",t["MET.W","metal width"])
+met.space(v["MET.S"],projection).output("MET.S",t["MET.S","metal space"])
+(DIE ? polygons : poly).separation(diff,v["POLY.DIFF.S"],projection).output("POLY.DIFF.S",t["POLY.DIFF.S","polysilicon to unrelated diffusion"])
+fe.enclosed(poly.edges,v["GATE.END"],projection).output("GATE.END",t["GATE.END","gate extension beyond diffusion"])
+sd.enclosed(diff.edges,v["GATE.SD"],projection).output("GATE.SD",t["GATE.SD","source or drain diffusion beyond the gate"])
+sd.width(v["GATE.L"],projection).output("GATE.L",t["GATE.L","channel length"])
+cut.width(v["CUT.W"],projection).output("CUT.W",t["CUT.W","contact size"])
+cut.space(v["CUT.S"],projection).output("CUT.S",t["CUT.S","contact space"])
+cd.enclosed(diff,v["CUT.DIFF"],projection).output("CUT.DIFF",t["CUT.DIFF","diffusion margin around a contact"])
+cp.enclosed(poly,v["CUT.POLY"],projection).output("CUT.POLY",t["CUT.POLY","polysilicon margin around a contact"])
+cut.enclosed(met,v["CUT.MET"],projection).output("CUT.MET",t["CUT.MET","metal margin around a contact"])
+cut.separation(gate,v["CUT.GATE"],projection).output("CUT.GATE",t["CUT.GATE","contact to channel"])
+bur.separation(gate.not_interacting(bur),v["BUR.GATE"],projection).output("BUR.GATE",t["BUR.GATE","buried contact to unrelated channel"])
+diff.corners(-179.9..-91.0).output("DIFF.ACUTE","acute corner of diffusion"); poly.corners(-179.9..-91.0).output("POLY.ACUTE","acute corner of polysilicon"); met.corners(-179.9..-91.0).output("MET.ACUTE","acute corner of metal")
+(cut-met).output("CUT.NOMET","contact outside metal"); cut.not_interacting(poly+diff).output("CUT.OPEN","contact without a lower layer")
+cut.interacting(gate).output("CUT.ONGATE","contact over a channel")
+[["DIFF",diff],["POLY",poly],["MET",met]].each{|n,l| l.edges.without_angle(ortho).without_angle(diagonal_only).output(n+".ANG","edge not at 0, 45 or 90°")}
+[["DIFF",diff],["POLY",poly],["MET",met]].each{|n,l| l.ongrid(0.01).output(n+".GRID","vertex off the 0.01 µm grid") if $grid}

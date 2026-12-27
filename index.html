@@ -1,1 +1,194 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>U880: from die photo to Verilog</title><body style="background:#0b0d12;color:#e8e6df;font:18px system-ui;display:grid;place-items:center;height:100vh;margin:0"><p>U880: from die photo to Verilog. The report is being built.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>From a die photo to Verilog: the U880 reverse-engineered by Claude Opus 5.6</title>
+<meta name="description" content="An AI model read microscope photographs of a 1984 processor and returned photomasks, a transistor netlist, RTL and readable Verilog. Explore the die, run it transistor by transistor, and see where the method fails.">
+<meta property="og:type" content="article"><meta property="og:title" content="From a die photo to Verilog"><meta property="og:description" content="Claude Opus 5.6 reverse-engineered a 1984 processor from photographs: photomasks, netlist, RTL, Verilog.">
+<meta property="og:image" content="https://player999.github.io/u880_reversing/img/share.jpg"><meta property="og:url" content="https://player999.github.io/u880_reversing/"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://player999.github.io/u880_reversing/">
+<link rel="alternate" hreflang="en" href="https://player999.github.io/u880_reversing/"><link rel="alternate" hreflang="de" href="https://player999.github.io/u880_reversing/?lang=de"><link rel="alternate" hreflang="pl" href="https://player999.github.io/u880_reversing/?lang=pl"><link rel="alternate" hreflang="uk" href="https://player999.github.io/u880_reversing/?lang=uk">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/head.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/text.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to the report</a>
+<header class="bar">
+  <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>U880</span></a>
+  <nav class="toc" aria-label="Sections">
+    <a href="#die" data-t="nav.die">The die</a><a href="#masks" data-t="nav.masks">Masks</a><a href="#netlist" data-t="nav.netlist">Netlist</a><a href="#rtl" data-t="nav.rtl">RTL</a><a href="#verilog" data-t="nav.verilog">Verilog</a><a href="#limits" data-t="nav.limits">Limits</a><a href="#files" data-t="nav.files">Files</a>
+  </nav>
+  <div class="tools">
+    <div class="lang" role="group" aria-label="Language"><button data-lang="en" lang="en">EN</button><button data-lang="de" lang="de">DE</button><button data-lang="pl" lang="pl">PL</button><button data-lang="uk" lang="uk">UK</button></div>
+    <button class="theme" id="theme" aria-label="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="f"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="stage"><div class="hero-die" id="heroDie"></div>
+    <div class="hero-shade"></div>
+    <div class="hero-text"><h1 data-t="hero.h">From a die photo<br>to Verilog</h1>
+      <p data-t="hero.p">Claude Opus 5.6 was given microscope photographs of a 1984 processor and asked to reverse-engineer it. It returned the photomasks, the transistor netlist, the RTL and a Verilog core that people can read.</p>
+      <p class="cta"><a class="btn" href="#die" data-t="hero.b1">Open the die</a><a class="btn ghost" href="#intro" data-t="hero.b2">Read the story</a></p></div>
+    <ol class="hero-steps" aria-hidden="true"><li data-t="hero.s1">Photograph</li><li data-t="hero.s2">Photomasks</li><li data-t="hero.s3">Running netlist</li></ol>
+  </div>
+</section>
+
+<section class="sec" id="intro">
+  <div class="col">
+    <h2 data-t="in.h">The chip and the question</h2>
+    <p class="lead" data-t="in.p1">The U880 is an East German processor compatible with the Zilog Z80, made in Erfurt by MME. The die in the main photograph is marked U880/5, 1984. It is an nMOS chip with a single layer of metal, so nearly the whole circuit can be seen from above.</p>
+    <p data-t="in.p2">The question was simple: can an AI model do the reverse engineering itself? Look at the photographs, decide what every spot is, and end with a circuit that runs programs. Claude Opus 5.6 did the work on an ordinary desktop computer, writing its own tools on the way. From the first message to the finished Verilog it took about two days, 25 to 27 December 2026.</p>
+    <aside class="rule"><b data-t="in.r1">The rule of the experiment</b><p data-t="in.r2">No existing Z80 design was consulted: no published schematics, netlists, layer maps or cores. Allowed were the photographs, the public description of the instruction set, the package pinout and, for checking only, third-party test programs.</p></aside>
+  </div>
+  <dl class="facts wide">
+    <div><dd data-n="8861">8861</dd><dt data-t="fa.1">transistors in the netlist</dt></div>
+    <div><dd data-n="3534">3534</dd><dt data-t="fa.2">electrical nodes</dt></div>
+    <div><dd data-t="fa.n3">4.51 × 4.25</dd><dt data-t="fa.3">millimetres, the whole die</dt></div>
+    <div><dd data-t="fa.n4">≈ 5 µm</dd><dt data-t="fa.4">narrowest line, measured on the die</dt></div>
+    <div><dd data-n="18">18</dd><dt data-t="fa.5">Verilog modules at the end</dt></div>
+  </dl>
+  <div class="wide widget" data-w="five"><h3 data-t="fv.h">One place on the die, five descriptions</h3><p class="cap" data-t="fv.p">This is the inverter that switches address pin A1. Step through the same few micrometres as they travel through the project.</p><div class="mount"></div></div>
+</section>
+
+<section class="sec die" id="die">
+  <div class="col"><h2 data-t="die.h">Open the die</h2>
+  <p data-t="die.p">Photographs, photomasks and floorplan lie exactly on top of each other. Switch layers, change their opacity, measure in micrometres, or press <b>Run</b> and watch the reconstructed transistors execute a program in your browser.</p></div>
+  <div class="viewer" id="viewer"><div class="v-host"></div></div>
+</section>
+
+<section class="sec" id="masks">
+  <div class="col"><p class="step" data-t="s1.n">Part 1</p><h2 data-t="s1.h">From photo to photomasks</h2>
+  <p class="lead" data-t="s1.p">A photomask is the drawing of one layer of the chip. Seven of them had to be recovered from pictures in which all layers show at once, covered by metal, blur and forty years of dust.</p></div>
+
+  <div class="wide widget" data-w="process"><h3 data-t="pr.h">What each mask is for</h3><p class="cap" data-t="pr.p">One transistor of this process, built mask by mask. The cross-section is a sketch, not to scale.</p><div class="mount"></div></div>
+
+  <div class="col"><h3 data-t="al.h">Three chips on one grid</h3>
+  <p data-t="al.p">One photograph is not enough: diffusion and bare field have the same colour, and dust hides things. So two relatives were warped onto the pixel grid of the main picture, to within about one pixel: a KR1858VM1 (U880/6, 1990) and a Zilog Z80A. Where one is dirty, another is clean.</p></div>
+
+  <div class="wide widget" data-w="nn"><h3 data-t="nn.h">A neural network trained on the spot</h3>
+    <p class="cap" data-t="nn.p">Claude labelled small areas itself, wrote a U-Net, and trained it from scratch on this one die. For every pixel it returns five independent probabilities, because layers overlap. Move over the picture to read them.</p><div class="mount"></div></div>
+
+  <div class="wide two">
+    <div class="widget" data-w="unet"><h3 data-t="un.h">Architecture</h3><div class="mount"></div>
+      <p class="cap" data-t="un.p">Four levels, 3,597,653 parameters, 3×3 convolutions with BatchNorm and ReLU, dilation 2 at the bottom. A smaller three-level version with 1.02 million parameters did the first passes. The finished network ran in 512-pixel tiles with a 48-pixel margin, averaged over four rotations.</p></div>
+    <div class="widget"><h3 data-t="tr.h">Training</h3>
+      <ul class="spec">
+        <li><b>≈ 70</b><span data-t="tr.1">copies of one register cell, labelled once</span></li>
+        <li><b>7</b><span data-t="tr.2">areas of 110–120 pixels, labelled from nothing</span></li>
+        <li><b>22</b><span data-t="tr.3">areas, 1.0 million pixels, where the previous network was corrected</span></li>
+        <li><b>60</b><span data-t="tr.4">windows of the instruction decoder, already checked against the instruction set</span></li>
+        <li><b>94%</b><span data-t="tr.5">of the die map itself in the last run, without the places the circuit made suspicious</span></li>
+      </ul>
+      <p class="cap" data-t="tr.p">Batches of 16 crops, 128×128 pixels. AdamW with a one-cycle schedule, peak rate 0.0025, per-pixel weighted cross-entropy. Random rotation, mirroring, brightness and noise, and now and then one photograph switched off so that the network could not lean on it. The last run: 16,000 steps, 18 minutes on an RTX 4060.</p></div>
+  </div>
+  <div class="wide two">
+    <div class="widget" data-w="acc"><h3 data-t="ac.h">Correct pixels on areas it never saw</h3><div class="mount"></div><p class="cap" data-t="ac.p">Four random areas, 0.05% of the die. Treat it as a guide, not as a precise score.</p></div>
+    <div class="widget" data-w="prov"><h3 data-t="pv.h">Who found the transistors</h3><div class="mount"></div><p class="cap" data-t="pv.p">93.5% of the transistor channels were seen by the network. That sounds close to done, but one false touch ruins a whole wire: the raw map gave only 2485 of 3608 nodes correctly.</p></div>
+  </div>
+
+  <div class="wide widget" data-w="hidden"><h3 data-t="hd.h">Guessing what cannot be seen</h3>
+    <p class="cap" data-t="hd.p">Metal covers much of the chip, and the implant that makes a load transistor is not visible at all. The missing parts were inferred, each time from evidence of a particular kind.</p><div class="mount"></div></div>
+
+  <div class="wide widget" data-w="lab"><h3 data-t="lb.h">Defect lab</h3>
+    <p class="cap" data-t="lb.p">Pick a place, then drag through the versions of the masks: what the network saw, the first complete masks (v1), and four rounds of cleaning up to v5.</p><div class="mount"></div></div>
+
+  <div class="wide widget" data-w="quiz"><h3 data-t="qz.h">Mistake, or really on the chip?</h3>
+    <p class="cap" data-t="qz.p">The design rule check stopped at these eight places. Left is the photograph, right are the masks of version 3. Your verdict?</p><div class="mount"></div></div>
+
+  <div class="col"><h3 data-t="dr.h">Design rules without a rulebook</h3>
+  <p data-t="dr.p">A design rule check (DRC) looks for shapes a factory could not print. Factory rules for this process could not be found, so two sets were used in KLayout. The first is the classic simplified nMOS set after Mead and Conway with λ = 2.5 µm. The second was measured on the die itself: for each rule, the smallest dimension that still occurs at least a tenth as often as the most common one. The second set turned the check into a detector of reading errors.</p></div>
+  <div class="wide widget" data-w="drc"><div class="mount"></div></div>
+
+  <div class="wide widget" data-w="m4"><h3 data-t="m4.h">The simulation that found a bad mask</h3>
+    <p class="cap" data-t="m4.p">All connections were right, and logic simulation was happy. Then the whole die was simulated as an analog circuit, and the program went wrong. One wire, the one that announces machine cycle M4, rose too slowly: the network had seen only a strip of its load transistor, which came out 17 times too weak. In the photograph the channel shows as a slightly browner tint of the polysilicon. The same tint then exposed two more weak loads.</p><div class="mount"></div></div>
+</section>
+
+<section class="sec" id="netlist">
+  <div class="col"><p class="step" data-t="s2.n">Part 2</p><h2 data-t="s2.h">From photomasks to netlist</h2>
+  <p class="lead" data-t="s2.p">Wherever polysilicon crosses diffusion there is a transistor. Whatever metal, polysilicon, diffusion and contacts join is one node. KLayout applied these two rules to the masks and returned 8861 transistors on 3534 nodes.</p></div>
+
+  <div class="wide widget" data-w="gate"><h3 data-t="gt.h">How transistors become an equation</h3>
+    <p class="cap" data-t="gt.p">A load always pulls the wire up. Switches pull it down. Click the gates A, B and C to switch them, and change the wiring.</p><div class="mount"></div></div>
+
+  <div class="col"><h3 data-t="nm.h">Finding out what a wire does</h3>
+  <p data-t="nm.p">A netlist only says that node 6847 drives node 6916. The purpose has to be worked out. Claude started from what is certain, the package pins and the documented instruction set, and turned each question into a search where every possible answer gets a score.</p></div>
+  <div class="wide two">
+    <div class="widget" data-w="bits"><h3 data-t="bt.h">Which decoder column is which bit?</h3><div class="mount"></div><p class="cap" data-t="bt.p">All 18,432 ways to assign eight opcode bits and their polarity to the columns of the decoder, scored by how many rows then match a documented instruction group. A typical assignment explains 17 rows. One explains 56.</p></div>
+    <div class="widget"><h3 data-t="mc.h">Which line is which machine cycle?</h3><div class="orders" data-w="orders"><div class="mount"></div></div><p class="cap" data-t="mc.p">Five control lines, one of them obviously M1. The other four can be ordered in 24 ways, and each order predicts how long every instruction takes. Exactly one order agrees with the documented length of all 198 instructions checked.</p></div>
+  </div>
+  <div class="wide widget"><h3 data-t="nd.h">Reading circuits by their habits</h3>
+    <ul class="cards">
+      <li><b data-t="nd.1h">Shape</b><p data-t="nd.1">Two inverters in a loop, repeated 8 × 28 times, are a register file. Eight identical cells above the decoder are the instruction register.</p></li>
+      <li><b data-t="nd.2h">Behaviour</b><p data-t="nd.2">Run an instruction, note which nodes move, compare with another instruction. The line that fires only in EXX is the one that swaps register sets.</p></li>
+      <li><b data-t="nd.3h">Consequences</b><p data-t="nd.3">LDIR would not stop when BC reached zero. The zero detector was missing an input, and the missing wire ran exactly under a metal line.</p></li>
+      <li><b data-t="nd.4h">Electrical sense</b><p data-t="nd.4">A wire that drives gates but has no source cannot be right. Neither can a signal tied to the supply, or a node with two loads. Such rules flagged 1105 places to repair.</p></li>
+    </ul></div>
+
+  <div class="col"><h3 data-t="wl.h">Were the transistors themselves checked?</h3>
+  <p data-t="wl.p">Partly. Width and length of every channel come from its shape on the masks: the channel is treated as a conducting sheet and its conductance is computed. That allows one check of plausibility. In nMOS a switch must be clearly stronger than the load it fights, and in this netlist it is.</p></div>
+  <div class="wide two">
+    <div class="widget" data-w="ratio"><h3 data-t="ra.h">Switch strength relative to its load</h3><div class="mount"></div><p class="cap" data-t="ra.p">1795 nodes with a load and a direct switch to ground, weakest switch taken. Textbook nMOS asks for a ratio of about 4 or more.</p></div>
+    <div class="widget honest"><h3 data-t="ho.h">What was not checked</h3><p data-t="ho.p">The electrical curves. Threshold voltages (+1 V for switches, −3 V for loads), transconductance (20 µA/V²) and capacitances per area are typical textbook values, not measurements of this chip. So the analog simulation shows that the circuit works at 2.5 MHz with plausible transistors. It says nothing about the real maximum frequency, current or temperature behaviour.</p></div>
+  </div>
+
+  <div class="wide widget" data-w="levels"><h3 data-t="lv.h">Two ways to simulate the same chip, and one in between</h3>
+    <p class="cap" data-t="lv.p">A transistor simulation knows voltages, strengths and stored charge. A gate simulation knows only equations with zeros and ones. Compare them on the simplest memory cell of the chip: a wire that remembers.</p><div class="mount"></div></div>
+</section>
+
+<section class="sec" id="rtl">
+  <div class="col"><p class="step" data-t="s3.n">Part 3</p><h2 data-t="s3.h">From netlist to RTL</h2>
+  <p class="lead" data-t="s3.p">A netlist describes every wire. RTL describes intent: on this clock edge, this register takes that value. The bridge between them was a book of equations.</p></div>
+  <div class="wide widget" data-w="eq"><h3 data-t="eq.h">The equations</h3>
+    <p class="cap" data-t="eq.p">For every node a program lists all paths to ground and to the supply, once for each half of the clock. Helper nodes are then substituted away until only meaningful signals remain: 14,000 lines of gates became about 1900 equations, and 263 nodes got names. Follow three of them all the way.</p><div class="mount"></div></div>
+  <div class="wide widget" data-w="funnel"><div class="mount"></div></div>
+  <div class="col"><h3 data-t="vf.h">Does it behave like the chip?</h3>
+  <p data-t="vf.p">Every level was run against the level below it, on random programs with random interrupts, wait states and bus requests, comparing all pins on every half of the clock.</p></div>
+  <div class="wide widget" data-w="verify"><div class="mount"></div></div>
+  <div class="wide widget quirk"><h3 data-t="qk.h">Where the silicon disagreed with the tests</h3>
+    <p data-t="qk.p">Test programs recorded on Zilog chips fail in two places. In INI, IND, OUTI and OUTD this die leaves the carry flag alone and always sets N, and two transistors that do this are plainly visible in the photographs. SCF and CCF take the undocumented flag bits 5 and 3 only from the accumulator. The circuit was kept and the tests were left red. It is also the best evidence that the result came from the photograph and not from memory.</p>
+    <p class="cta"><button class="btn small" data-goto="4941,2882,260" data-t="qk.b1">Show the transistor that protects C</button><button class="btn small" data-goto="4669,3116,260" data-t="qk.b2">Show the one that sets N</button></p></div>
+</section>
+
+<section class="sec" id="verilog">
+  <div class="col"><p class="step" data-t="s4.n">Part 4</p><h2 data-t="s4.h">Structuring it into Verilog modules</h2>
+  <p class="lead" data-t="s4.p">The first RTL followed the layout of the die, where almost all control sits in one place. Correct, but hard to read. The second version keeps the behaviour and moves control next to what it controls.</p></div>
+  <div class="wide widget" data-w="blocks"><h3 data-t="bl.h">Block diagram</h3><p class="cap" data-t="bl.p">Tap a block to see its job, its connections, its source, and where it lives on the die.</p><div class="mount"></div></div>
+  <div class="wide two">
+    <div class="widget" data-w="before"><h3 data-t="bf.h">Less wiring between modules</h3><div class="mount"></div><p class="cap" data-t="bf.p">A bus counts as one connection. Size stayed about the same: 1161 against 1117 LUT4 on an iCE40.</p></div>
+    <div class="widget"><h3 data-t="pf.h">Proven, not only tested</h3><p data-t="pf.p">Yosys and the Bitwuzla solver proved by induction that both versions do the same on all pins, for any inputs and unlimited time. To see whether the proof would notice a mistake, 11 errors were planted in 9 modules. It caught all 11.</p><p data-t="pf.q">The register array is left out of the proof: it shows that both versions always address the same row and write the same data. The array itself was checked by simulation, 7200 random programs without a mismatch against the gates of the die.</p></div>
+  </div>
+</section>
+
+<section class="sec limits" id="limits">
+  <div class="col"><h2 data-t="li.h">Downsides and limits</h2>
+  <p class="lead" data-t="li.p">The circuit runs, but “it runs” and “it is identical” are different claims.</p></div>
+  <div class="wide"><ul class="cards big">
+    <li><b data-t="li.1h">Behaviour hides errors</b><p data-t="li.1">Remove one random transistor and a short run of test programs notices only about two times in three: 50 of 80 switches, 29 of 40 loads. Zero mismatches is not proof that every transistor is right.</p></li>
+    <li><b data-t="li.2h">Shapes under metal are inferred</b><p data-t="li.2">Edges there continue what is visible on both sides. The connection is well supported, the exact outline is not.</p></li>
+    <li><b data-t="li.3h">One mask was never seen</b><p data-t="li.3">The depletion implant leaves no trace in the pictures. That layer was drawn from the circuit: a transistor wired as a load must be one.</p></li>
+    <li><b data-t="li.4h">Not ready for a factory</b><p data-t="li.4">3247 places in v5 still fall outside the limits measured on the die. Some are real features, others cannot be decided at 0.43 µm per pixel.</p></li>
+    <li><b data-t="li.5h">Three open questions</b><p data-t="li.5">What happens to IFF2 when an NMI follows EI at once, a possible short MREQ pulse when reset begins, and HALT with an index prefix after a special reset. All three depend on strengths the photograph does not show.</p></li>
+    <li><b data-t="li.6h">The model knows what a Z80 is</b><p data-t="li.6">No design was looked up, but a language model has read about the Z80 in training. The two quirks above suggest that it read the die, not its memory. They do not rule out help from general knowledge.</p></li>
+    <li><b data-t="li.7h">The network is a one-off</b><p data-t="li.7">It learned these three photographs. A different chip or magnification needs new labels and new training.</p></li>
+    <li><b data-t="li.8h">A small circuit read by eye</b><p data-t="li.8">Ten transistors near the right edge look like a substrate bias generator. They are recorded separately, and their purpose is an assumption.</p></li>
+  </ul></div>
+  <div class="col"><h3 data-t="hu.h">What the human did</h3><p data-t="hu.p">The person behind the project chose the chip, supplied the photographs and set the rules. Looking at the masks, they pointed at things the model had accepted too easily: a line that was simply etched away, chamfers that were only rounding, and they suggested measuring the process first and running a DRC. Several of the best corrections started with such a remark.</p></div>
+</section>
+
+<section class="sec" id="files">
+  <div class="col"><h2 data-t="fi.h">Take it apart yourself</h2><p data-t="fi.p">The design documents that came out of the project.</p></div>
+  <div class="wide"><ul class="files" id="fileList"></ul></div>
+  <div class="wide widget"><h3 data-t="tl.h">Tools on the bench</h3><ul class="tools-list" id="toolList"></ul></div>
+</section>
+</main>
+<footer class="foot"><div class="wide">
+  <p data-t="ft.1">Die photographs: <a href="https://zeptobars.com/en/read/t34vm1-z80-angstrem-mme">T34VM1</a>, <a href="https://zeptobars.com/en/read/KR1858VM1-Z80-MME-Angstrem">KR1858VM1</a> and <a href="https://zeptobars.com/en/read/Zilog-Z80-Z80A">Z80A</a> by <a href="https://zeptobars.com/en/">ZeptoBars</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The pictures were cropped, aligned, recoloured and annotated here.</p>
+  <p data-t="ft.2">Reverse engineering and this report: Claude Opus 5.6, for <a href="https://github.com/player999">player999</a>. Z80 and Zilog are names of their owners; this project is not affiliated with them.</p>
+  <p><a href="https://github.com/player999/u880_reversing" data-t="ft.3">Repository on GitHub</a></p></div></footer>
+</body></html>

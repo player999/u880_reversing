@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 855" width="1290" height="855"><style>text{font-family:"DejaVu Sans",Verdana,sans-serif;fill:#22272e}.h{font-size:22px;font-weight:700}.n{font-size:16px;font-weight:700}.s{font-size:13px;fill:#4a5361}.s2{font-size:13px;font-weight:700}.c{font-size:13px;font-weight:700}.b{font-size:15px;font-weight:700;white-space:pre}.w{font-size:12px;fill:#4a5361}.p{font-size:14px;font-weight:700;fill:#4a5361}.k{fill:#e8f0fb;stroke:#4a79b8;stroke-width:1.5}.d{fill:#eaf5ec;stroke:#4b9560;stroke-width:1.5}.chip{fill:#fff;stroke:#9cc7a8}.bar{fill:#cfe0f6;stroke:#4a79b8}.bar2{fill:#cdeacf;stroke:#4b9560}.l{fill:none;stroke:#4a5361;stroke-width:1.8}</style><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5361"/></marker></defs><rect width="1290" height="855" fill="#fff"/><text x="40" y="42" class="h" text-anchor="start">z80_core: units and main connections</text>
+<rect x="40" y="110" width="180" height="104" rx="8" class="k"/>
+<text x="130.0" y="135" class="n" text-anchor="middle">z80_reset</text>
+<text x="130.0" y="157" class="s" text-anchor="middle">reset</text>
+<rect x="262" y="110" width="210" height="104" rx="8" class="k"/>
+<text x="367.0" y="135" class="n" text-anchor="middle">z80_interrupt</text>
+<text x="367.0" y="157" class="s" text-anchor="middle">interrupts, HALT, IFF</text>
+<rect x="574" y="110" width="210" height="104" rx="8" class="k"/>
+<text x="679.0" y="135" class="n" text-anchor="middle">z80_instruction</text>
+<text x="679.0" y="157" class="s" text-anchor="middle">instruction register,</text>
+<text x="679.0" y="174" class="s" text-anchor="middle">prefixes</text>
+<text x="679" y="200" class="c" text-anchor="middle">+ z80_decoder</text>
+<rect x="826" y="110" width="180" height="104" rx="8" class="k"/>
+<text x="916.0" y="135" class="n" text-anchor="middle">z80_sequencer</text>
+<text x="916.0" y="157" class="s" text-anchor="middle">T states T1..T6,</text>
+<text x="916.0" y="174" class="s" text-anchor="middle">cycles M1..M5</text>
+<rect x="1048" y="110" width="190" height="104" rx="8" class="k"/>
+<text x="1143.0" y="135" class="n" text-anchor="middle">z80_cycle_plan</text>
+<text x="1143.0" y="157" class="s" text-anchor="middle">how many cycles,</text>
+<text x="1143.0" y="174" class="s" text-anchor="middle">how long they are,</text>
+<text x="1143.0" y="191" class="s" text-anchor="middle">what they do on the bus</text>
+<text x="130" y="74" class="p" text-anchor="middle">RESET</text>
+<polyline points="130,81 130,108" class="l" marker-end="url(#a)"/>
+<text x="367" y="74" class="p" text-anchor="middle">INT, NMI</text>
+<polyline points="367,81 367,108" class="l" marker-end="url(#a)"/>
+<text x="679" y="74" class="p" text-anchor="middle">D</text>
+<polyline points="679,81 679,108" class="l" marker-end="url(#a)"/>
+<text x="916" y="74" class="p" text-anchor="middle">WAIT, BUSRQ</text>
+<polyline points="916,81 916,108" class="l" marker-end="url(#a)"/>
+<polyline points="472,142 572,142" class="l" marker-end="url(#a)"/>
+<text x="523" y="134" class="w" text-anchor="middle">force, fetched</text>
+<polyline points="574,186 474,186" class="l" marker-end="url(#a)"/>
+<text x="523" y="204" class="w" text-anchor="middle">opcode_next</text>
+<polyline points="1048,162 1008,162" class="l" marker-end="url(#a)"/>
+<rect x="40" y="270" width="1198" height="44" rx="6" class="bar"/>
+<text x="639" y="298" class="b" text-anchor="middle">common signals:  op  which instruction      m, t  which cycle and T state      reset</text>
+<polyline points="130,214 130,268" class="l" marker-end="url(#a)"/>
+<text x="138" y="246" class="w" text-anchor="start">reset</text>
+<polyline points="679,214 679,268" class="l" marker-end="url(#a)"/>
+<text x="687" y="246" class="w" text-anchor="start">op</text>
+<polyline points="916,214 916,268" class="l" marker-end="url(#a)"/>
+<text x="924" y="246" class="w" text-anchor="start">m, t</text>
+<polyline points="367,270 367,216" class="l" marker-end="url(#a)"/>
+<polyline points="1143,270 1143,216" class="l" marker-end="url(#a)"/>
+<rect x="40" y="372" width="430" height="164" rx="8" class="d"/>
+<text x="255.0" y="397" class="n" text-anchor="middle">z80_execute</text>
+<text x="255.0" y="419" class="s" text-anchor="middle">computation</text>
+<rect x="530" y="372" width="386" height="164" rx="8" class="d"/>
+<text x="723.0" y="397" class="n" text-anchor="middle">z80_registers</text>
+<text x="723.0" y="419" class="s" text-anchor="middle">registers</text>
+<rect x="980" y="372" width="258" height="164" rx="8" class="d"/>
+<text x="1109.0" y="397" class="n" text-anchor="middle">z80_bus_interface</text>
+<text x="1109.0" y="419" class="s" text-anchor="middle">pins: strobes, address, data</text>
+<polyline points="260,314 260,370" class="l" marker-end="url(#a)"/>
+<polyline points="720,314 720,370" class="l" marker-end="url(#a)"/>
+<polyline points="1109,314 1109,370" class="l" marker-end="url(#a)"/>
+<rect x="49" y="446" width="100" height="78" rx="6" class="chip"/>
+<text x="99.0" y="467" class="c" text-anchor="middle">operands</text>
+<text x="99.0" y="489" class="s" text-anchor="middle">operands,</text>
+<text x="99.0" y="506" class="s" text-anchor="middle">shifter</text>
+<rect x="153" y="446" width="100" height="78" rx="6" class="chip"/>
+<text x="203.0" y="467" class="c" text-anchor="middle">alu</text>
+<text x="203.0" y="489" class="s" text-anchor="middle">ALU</text>
+<text x="203.0" y="506" class="s" text-anchor="middle">4 bits</text>
+<rect x="257" y="446" width="100" height="78" rx="6" class="chip"/>
+<text x="307.0" y="467" class="c" text-anchor="middle">constant</text>
+<text x="307.0" y="489" class="s" text-anchor="middle">DAA</text>
+<text x="307.0" y="506" class="s" text-anchor="middle">correction</text>
+<rect x="361" y="446" width="100" height="78" rx="6" class="chip"/>
+<text x="411.0" y="467" class="c" text-anchor="middle">flags</text>
+<text x="411.0" y="489" class="s" text-anchor="middle">flags,</text>
+<text x="411.0" y="506" class="s" text-anchor="middle">conditions</text>
+<rect x="536" y="446" width="142" height="78" rx="6" class="chip"/>
+<text x="607.0" y="467" class="c" text-anchor="middle">register_control</text>
+<text x="607.0" y="489" class="s" text-anchor="middle">control</text>
+<rect x="684" y="446" width="112" height="78" rx="6" class="chip"/>
+<text x="740.0" y="467" class="c" text-anchor="middle">register_file</text>
+<text x="740.0" y="489" class="s" text-anchor="middle">register</text>
+<text x="740.0" y="506" class="s" text-anchor="middle">file</text>
+<rect x="802" y="446" width="108" height="78" rx="6" class="chip"/>
+<text x="856.0" y="467" class="c" text-anchor="middle">address_unit</text>
+<text x="856.0" y="489" class="s" text-anchor="middle">PC, I, R,</text>
+<text x="856.0" y="506" class="s" text-anchor="middle">counter</text>
+<polyline points="470,410 528,410" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="500" y="430" class="w" text-anchor="middle">AF</text>
+<polyline points="916,430 978,430" class="l" marker-end="url(#a)"/>
+<text x="946" y="422" class="w" text-anchor="middle">address</text>
+<polyline points="1238,162 1262,162 1262,430 1240,430" class="l" marker-end="url(#a)"/>
+<text x="1258" y="350" class="w" text-anchor="end">kind of cycle</text>
+<rect x="40" y="600" width="1040" height="44" rx="6" class="bar2"/>
+<text x="560" y="628" class="b" text-anchor="middle">z80_internal_bus:  two halves of 8 bits  (bus_lo, bus_hi)</text>
+<polyline points="260,538 260,598" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<polyline points="720,538 720,598" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<polyline points="1040,538 1040,598" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<polyline points="1170,538 1170,676" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="1238" y="696" class="p" text-anchor="end">A, D, M1, MREQ, IORQ, RD, WR, RFSH, BUSAK</text>
+<text x="40" y="740" class="s2" text-anchor="start">The other connections between units (single states, not drawn):</text>
+<text x="40" y="764" class="s" text-anchor="start">z80_cycle_plan gets cond_true and flag_z from z80_execute and bc_zero from z80_registers, gives insn_end to z80_interrupt and cycle_end, last_cycle, go_on to z80_registers;</text>
+<text x="40" y="786" class="s" text-anchor="start">z80_interrupt gives int_ack to z80_sequencer and z80_bus_interface, hold_pc to z80_registers, iff2 to z80_execute, and drives the HALT pin;</text>
+<text x="40" y="808" class="s" text-anchor="start">z80_reset gives the short reset signals restart to z80_interrupt and z80_registers, gets prefix from z80_instruction;</text>
+<text x="40" y="830" class="s" text-anchor="start">z80_sequencer gives run, bus_granted, int_ack_wait to z80_bus_interface; z80_registers gives bc_zero to z80_execute; z80_execute gives af_slot to z80_internal_bus.</text></svg>
